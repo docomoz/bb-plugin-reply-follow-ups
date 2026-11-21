@@ -3,6 +3,8 @@
 Shows the agent's suggested next prompts in a banner above the thread composer,
 like the follow-up suggestions in ChatGPT and Claude.
 
+![Reply Follow-ups showing suggestions above the composer](screenshots/composer.png)
+
 - Source: the last `FollowUps([...])` in the agent's reply, or `<!-- next: ... -->` comments.
 - While Reply Follow-ups is enabled, GenUI follow-up buttons in replies are hidden. Disabling Reply Follow-ups restores them.
 - Click a suggestion, or press **Option+Return** on Mac (**Alt+Enter** elsewhere), to put it in the composer. Press the shortcut again to cycle.
