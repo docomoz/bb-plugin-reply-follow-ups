@@ -17,6 +17,7 @@ import {
 import type { rpcContract } from "./server";
 import { SUGGESTIONS_CHANGED } from "./shared";
 import { hideInlineFollowUps } from "./inline-follow-ups";
+import { isSuggestionSelected, toggleSuggestionInDraft } from "./draft";
 
 /** Latest suggestions per thread, filled by mounted banners; read by the shortcut. */
 const cache = new Map<string, string[]>();
@@ -25,13 +26,29 @@ function threadIdOf(composer: PluginComposerApi): string | null {
   return composer.scope.kind === "thread" ? composer.scope.threadId : null;
 }
 
-/** Put a suggestion in the composer: fill an empty draft, or replace a draft that is itself a suggestion. */
-function applySuggestion(composer: PluginComposerApi, text: string, suggestions: readonly string[]) {
+/** Click a suggestion: toggle it in the draft, appending multiple picks separated by "\n\n". */
+function applySuggestionClick(composer: PluginComposerApi, text: string) {
+  composer.replace((current) => {
+    const next = toggleSuggestionInDraft(current.text, current.mentions, text);
+    return { text: next.text, mentions: next.mentions };
+  });
+  composer.focus();
+}
+
+/** Keyboard shortcut: cycle when draft is empty or holds one suggestion; otherwise append with "\n\n". */
+function applySuggestionShortcut(composer: PluginComposerApi, suggestions: readonly string[]) {
+  if (suggestions.length === 0) return;
   const current = composer.text.trim();
-  if (current === "" || suggestions.includes(current)) {
-    composer.replace({ text, mentions: [] });
+  const singleIndex = suggestions.indexOf(current);
+  if (current === "" || singleIndex !== -1) {
+    const next = suggestions[(singleIndex + 1) % suggestions.length]!;
+    composer.replace({ text: next, mentions: [] });
   } else {
-    composer.insert(text, { at: "end", block: true });
+    const unpicked = suggestions.find((s) => !isSuggestionSelected(composer.text, s));
+    if (unpicked) {
+      applySuggestionClick(composer, unpicked);
+      return;
+    }
   }
   composer.focus();
 }
@@ -80,7 +97,7 @@ function SuggestionsBanner() {
 
   if (threadId === null || suggestions.length === 0 || composer.isRunning) return null;
 
-  const current = composer.text.trim();
+  const draftText = composer.text;
   const shortcutLabel = /Mac|iPhone|iPad|iPod/u.test(navigator.platform)
     ? "⌥ Option + Return"
     : "Alt + Enter";
@@ -91,19 +108,23 @@ function SuggestionsBanner() {
     >
       <Icon name="Sparkles" className="mt-1 size-3.5 shrink-0 text-muted-foreground" />
       <div className="flex min-w-0 flex-1 flex-wrap gap-1.5">
-        {suggestions.map((suggestion, index) => (
-          <button
-            key={suggestion}
-            type="button"
-            title={index === 0 ? `${suggestion}\n(${shortcutLabel})` : suggestion}
-            onClick={() => applySuggestion(composer, suggestion, suggestions)}
-            className={`max-w-full cursor-pointer truncate rounded-md border px-2 py-0.5 text-left text-xs transition-colors hover:bg-state-hover hover:text-foreground ${
-              current === suggestion ? "border-primary text-foreground" : "border-border text-muted-foreground"
-            }`}
-          >
-            {suggestion}
-          </button>
-        ))}
+        {suggestions.map((suggestion, index) => {
+          const selected = isSuggestionSelected(draftText, suggestion);
+          return (
+            <button
+              key={suggestion}
+              type="button"
+              aria-pressed={selected}
+              title={index === 0 ? `${suggestion}\n(${shortcutLabel})` : suggestion}
+              onClick={() => applySuggestionClick(composer, suggestion)}
+              className={`max-w-full cursor-pointer truncate rounded-md border px-2 py-0.5 text-left text-xs transition-colors hover:bg-state-hover hover:text-foreground ${
+                selected ? "border-primary text-foreground" : "border-border text-muted-foreground"
+              }`}
+            >
+              {suggestion}
+            </button>
+          );
+        })}
       </div>
       <span className="mt-0.5 hidden shrink-0 whitespace-nowrap text-[11px] text-muted-foreground sm:inline">
         {shortcutLabel}
@@ -136,10 +157,7 @@ export default definePluginApp((app) => {
     run({ composer }) {
       const threadId = threadIdOf(composer);
       const suggestions = threadId === null ? [] : (cache.get(threadId) ?? []);
-      if (suggestions.length === 0) return;
-      const index = suggestions.indexOf(composer.text.trim());
-      const next = suggestions[(index + 1) % suggestions.length]!;
-      applySuggestion(composer, next, suggestions);
+      applySuggestionShortcut(composer, suggestions);
     },
   });
 });

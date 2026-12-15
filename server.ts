@@ -34,10 +34,15 @@ interface StoredSuggestions {
   updatedAt: string;
 }
 
+const FOLLOW_UPS_INSTRUCTIONS =
+  "Reply Follow-ups shows suggested next prompts above the composer. At the end of each substantive reply, include 2–3 short suggested next prompts written in the user's language from the user's first-person point of view: inside `FollowUps([...])` when the reply already has a ```ui block, or as `<!-- next: ... -->` HTML comments at the very end of a plain-text reply. Skip suggestions on trivial acknowledgements or when waiting for a form or button choice.";
+
 const keyFor = (id: string) => `thread:${id}`;
 
 export default async function plugin(bb: BbPluginApi) {
   const kv = bb.storage.kv;
+
+  bb.agents.contributeInstructions(() => FOLLOW_UPS_INSTRUCTIONS);
 
   async function read(id: string): Promise<ThreadSuggestions> {
     const stored = await kv.get<StoredSuggestions>(keyFor(id));

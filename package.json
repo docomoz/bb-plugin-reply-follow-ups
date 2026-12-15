@@ -1,7 +1,12 @@
 {
   "name": "bb-plugin-reply-follow-ups",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test draft.test.ts",
+    "build": "bb plugin build"
+  },
   "engines": {
     "bb": ">=0.50",
     "bbPluginSdk": ">=0.6.157"

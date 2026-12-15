@@ -5,10 +5,11 @@ like the follow-up suggestions in ChatGPT and Claude.
 
 ![Reply Follow-ups showing suggestions above the composer](screenshots/composer.png)
 
+- Works out of the box: the plugin automatically contributes agent instructions (`bb.agents.contributeInstructions`) so agents include 2–3 short follow-ups without manual `AGENTS.md` edits.
 - Source: the last `FollowUps([...])` in the agent's reply, or `<!-- next: ... -->` comments.
 - While Reply Follow-ups is enabled, GenUI follow-up buttons in replies are hidden. Disabling Reply Follow-ups restores them.
-- Click a suggestion, or press **Option+Return** on Mac (**Alt+Enter** elsewhere), to put it in the composer. Press the shortcut again to cycle.
-  An empty draft, or one that is itself a suggestion, is replaced; otherwise it is appended.
+- Click one or more suggestions to combine them in the composer separated by a blank line (`\n\n`); clicking an already added suggestion removes it cleanly.
+- Press **Option+Return** on Mac (**Alt+Enter** elsewhere) to insert and cycle through suggestions.
 - The banner clears when the next turn starts; the × hides it.
 - `bb reply-follow-ups show|refresh|clear [thread-id]` for debugging.
 

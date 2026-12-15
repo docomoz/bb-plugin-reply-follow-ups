@@ -6,10 +6,16 @@ description: How the Reply Follow-ups plugin shows suggested next prompts above 
 # Reply Follow-ups
 
 After every turn the plugin reads the agent's final reply and shows suggested
-next prompts in a banner above that thread's composer. Click a suggestion or
-press Option+Return on Mac (Alt+Enter elsewhere) to put it in the composer.
-Press the shortcut again to cycle. Send the draft with Return or Enter.
-The banner disappears when the next turn starts or when the user hides it.
+next prompts in a banner above that thread's composer. Click one or more
+suggestions to add them to the composer separated by a blank line (`\n\n`) —
+clicking an already selected suggestion removes it. Press Option+Return on Mac
+(Alt+Enter elsewhere) to insert and cycle through suggestions. Send the draft
+with Return or Enter. The banner disappears when the next turn starts or when
+the user hides it.
+
+The plugin automatically contributes agent instructions via
+`bb.agents.contributeInstructions`, so suggestions work out of the box without
+editing `AGENTS.md`.
 
 While Reply Follow-ups is enabled, GenUI follow-up buttons in replies are hidden.
 Disable Reply Follow-ups to restore them in the reply.
